@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 from supabase import create_client, Client
 from langchain_community.vectorstores.supabase import SupabaseVectorStore
-from langchain.schema.document import Document
+from langchain_core.documents import Document
 
 load_dotenv()
 

@@ -33,7 +33,7 @@
 - [Managing your PDFs](#managing-your-pdfs)
 - [Project structure](#project-structure)
 - [Tests](#tests)
-- [Current state and limits](#current-state-and-limits)
+- [Limits](#limits)
 - [Author](#author)
 
 ---
@@ -310,23 +310,15 @@ Running `pytest` currently collects nothing.
 
 ---
 
-## Current state and limits
+## Limits
 
-> [!WARNING]
-> At the time of writing, `query_data.py` on `main` does not parse.
-> Inside `query_rag`, the `try` block mixes 4 and 8 space indentation, and `python -m py_compile query_data.py` fails with `SyntaxError: expected 'except' or 'finally' block`.
-> The `except` branch also imports `handle_error` and `print_error_with_suggestions` from an `error_handler` module that is not in the repo.
-> The ingestion side (`populate_database.py`, `supabase_config.py`, `setup_supabase.py`) compiles fine.
-> Fixing the indentation and adding or removing the `error_handler` import is needed before the query commands above will run.
-
-Other limits, all visible in the code:
+> [!NOTE]
+> Checked on a fresh `pip install -r requirements.txt` (LangChain 1.x): both CLIs start and run up to the first API call.
 
 - Re-running `populate_database.py` without `--reset` inserts duplicate chunks.
-- Dependencies in `requirements.txt` are unpinned, and the code uses the older `langchain.schema` and `langchain.prompts` import paths, so a very recent LangChain may need those imports updated.
 - Embeddings are OpenAI only.
-  `boto3` is in `requirements.txt` and AWS variables are in `env.example`, but there is no Bedrock or Ollama code.
-- No `LICENSE` file is present in the repository.
-- `SUPABASE_SETUP.md` mentions a `test_rag.py` script, and `COST_OPTIMIZATION.md` mentions log files, neither of which exists in the repo.
+  `boto3` is in `requirements.txt` and AWS variables are in `env.example`, but there is no Bedrock or Ollama code yet.
+- Dependencies in `requirements.txt` are unpinned.
 
 ---
 

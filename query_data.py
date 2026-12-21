@@ -1,7 +1,7 @@
 import argparse
 import os
 import re
-from langchain.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate
 from get_embedding_function import get_embedding_function
 from supabase_config import SupabaseConfig
 from langchain_openai import ChatOpenAI
@@ -129,16 +129,16 @@ def query_rag(query_text: str, force_openai: bool = False, force_groq: bool = Fa
         # Initialize Supabase configuration
         supabase_config = SupabaseConfig()
 
-    # Prepare the DB.
-    embedding_function = get_embedding_function()
+        # Prepare the DB.
+        embedding_function = get_embedding_function()
         vector_store = supabase_config.get_vector_store(embedding_function)
 
-    # Search the DB.
+        # Search the DB.
         results = vector_store.similarity_search(query_text, k=SIMILARITY_SEARCH_K)
 
         context_text = "\n\n---\n\n".join([doc.page_content for doc in results])
-    prompt_template = ChatPromptTemplate.from_template(PROMPT_TEMPLATE)
-    prompt = prompt_template.format(context=context_text, question=query_text)
+        prompt_template = ChatPromptTemplate.from_template(PROMPT_TEMPLATE)
+        prompt = prompt_template.format(context=context_text, question=query_text)
 
         # Scegli il LLM appropriato
         if force_openai:
@@ -149,19 +149,20 @@ def query_rag(query_text: str, force_openai: bool = False, force_groq: bool = Fa
             print("⚡ Forzato utilizzo Groq")
         else:
             model = get_appropriate_llm(query_text)
-        
-    response_text = model.invoke(prompt)
+
+        response = model.invoke(prompt)
+        response_text = getattr(response, "content", response)
 
         sources = [doc.metadata.get("id", None) for doc in results]
         formatted_response = f"Risposta: {response_text}\nFonti: {sources}"
-    print(formatted_response)
-    return response_text
+        print(formatted_response)
+        return response_text
 
     except Exception as e:
-        from error_handler import handle_error, print_error_with_suggestions
-        rag_error = handle_error(e, f"Query: {query_text}")
-        print_error_with_suggestions(rag_error)
-        raise rag_error
+        print(f"❌ Errore durante la query: {e}")
+        print("💡 Controlla le variabili in .env (OPENAI_API_KEY, SUPABASE_URL, SUPABASE_KEY) e di aver caricato i PDF con populate_database.py")
+        raise
+
 
 if __name__ == "__main__":
     main()
